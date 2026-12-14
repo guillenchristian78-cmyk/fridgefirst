@@ -215,6 +215,127 @@ export const SAMPLE_RECIPES: Recipe[] = [
     ingredients: ing([["ground beef", 1, "lb", "Meat"], ["flour tortillas", 6, "", "Bakery/Bread"], ["salsa", 0.5, "cup", "Ethnic Foods"], ["onion", 1, "", "Produce"]]),
     steps: ["Dice 1 onion. Heat 1 tsp oil in a large skillet on medium-high and cook the onion 3 minutes until it starts to soften.", "Add 1 lb ground beef. Break it up and cook 6–8 minutes until browned with no pink (160°F inside). Spoon off extra fat.", "Season with 1 tbsp chili powder, 1 tsp cumin, 1/2 tsp garlic powder, 1/2 tsp paprika (all optional), 1/2 tsp salt and 1/4 tsp pepper. Add 1/4 cup water.", "Turn to medium-low and simmer 3–5 minutes until the liquid thickens.", "Warm 6 tortillas in a dry skillet on medium, 20–30 seconds per side, or wrapped in a damp paper towel in the microwave for 30 seconds.", "Fill each tortilla with beef and top with salsa."],
   },
+  // More variety: beef, pork, steak, shrimp, fish, tofu, lentils and eggs.
+  {
+    ...base, id: 900035, nutrition: { calories: 560, protein: 30, carbs: 68, fat: 18 }, title: "Spaghetti Bolognese", readyInMinutes: 35, servings: 4, pricePerServing: 210,
+    dishTypes: ["main course", "dinner"], diets: ["dairy free"],
+    ingredients: ing([["ground beef", 1, "lb", "Meat"], ["pasta", 12, "oz", "Pasta and Rice"], ["tomato sauce", 2, "cans", "Canned and Jarred"], ["onion", 1, "", "Produce"], ["garlic", 3, "cloves", "Produce"], ["carrots", 1, "", "Produce"]]),
+    steps: ["Finely dice 1 onion and 1 carrot, and mince 3 garlic cloves.", "Heat 1 tbsp oil in a large pan on medium. Cook the onion and carrot 6–7 minutes, stirring, until soft.", "Turn to medium-high, add 1 lb ground beef, and break it up. Cook 6–8 minutes until browned with no pink (160°F inside). Spoon off extra fat.", "Add the garlic, 1 tsp dried oregano or Italian seasoning (optional), 3/4 tsp salt and 1/2 tsp pepper. Stir 1 minute.", "Add 2 cans tomato sauce and 1/2 cup water. Bring to a bubble, then turn to low, partly cover, and simmer 20 minutes, stirring now and then.", "Bring a large pot of water to a boil on high and add 1 tbsp salt. Cook 12 oz spaghetti or other pasta according to the package (usually 9–11 minutes), stirring once or twice. Save 1/2 cup pasta water, then drain.", "Toss the pasta with the sauce and a splash of pasta water. Optional: top with parmesan."],
+  },
+  {
+    ...base, id: 900036, nutrition: { calories: 540, protein: 32, carbs: 52, fat: 22 }, title: "Ground Beef and Broccoli", readyInMinutes: 25, servings: 3, pricePerServing: 250,
+    dishTypes: ["main course", "dinner"], diets: ["dairy free"],
+    ingredients: ing([["ground beef", 1, "lb", "Meat"], ["broccoli", 3, "cups", "Produce"], ["soy sauce", 4, "tbsp", "Ethnic Foods"], ["garlic", 3, "cloves", "Produce"], ["rice", 1, "cup", "Pasta and Rice"], ["honey", 1, "tbsp", "Nut butters, Jams, and Honey"]]),
+    steps: ["Rinse 1 cup rice and add it to a pot with 2 cups water and 1/2 tsp salt. Bring to a boil on high, stir once, cover, and turn to low. Simmer 18 minutes, then rest covered off the heat for 5 minutes and fluff.", "Mix 4 tbsp soy sauce, 1 tbsp honey, 3 minced garlic cloves, 1/4 cup water and 1/4 tsp red pepper flakes (optional) in a small bowl.", "Heat a large skillet on medium-high. Add 1 lb ground beef and cook 6–8 minutes, breaking it up, until browned (160°F inside). Spoon off extra fat.", "Add 3 cups broccoli florets and 3 tbsp water, cover, and cook 3–4 minutes until bright green and crisp-tender.", "Pour in the sauce and stir 2 minutes on medium until it thickens and coats everything. Serve over the rice."],
+  },
+  {
+    ...base, id: 900037, nutrition: { calories: 430, protein: 30, carbs: 34, fat: 18 }, title: "Beef and Bean Chili", readyInMinutes: 45, servings: 5, pricePerServing: 230,
+    dishTypes: ["main course", "dinner", "soup"], diets: ["gluten free", "dairy free"],
+    ingredients: ing([["ground beef", 1, "lb", "Meat"], ["kidney beans", 2, "cans", "Canned and Jarred"], ["tomato sauce", 2, "cans", "Canned and Jarred"], ["onion", 1, "", "Produce"], ["chili powder", 2, "tbsp", "Spices and Seasonings"], ["garlic", 2, "cloves", "Produce"]]),
+    steps: ["Dice 1 onion and mince 2 garlic cloves.", "Heat 1 tbsp oil in a large pot on medium-high. Cook the onion 4 minutes, then add 1 lb ground beef and cook 6–8 minutes, breaking it up, until browned (160°F inside).", "Stir in the garlic, 2 tbsp chili powder, 1 tsp cumin and 1/2 tsp paprika (both optional), 1 tsp salt and 1/2 tsp pepper. Cook 1 minute to toast the spices.", "Add 2 cans drained kidney beans, 2 cans tomato sauce and 1 cup water. Bring to a boil on high.", "Turn to low, partly cover, and simmer 25–30 minutes, stirring every 10 minutes, until thick. Taste and adjust salt.", "Optional toppings: shredded cheese, sour cream, green onion."],
+  },
+  {
+    ...base, id: 900038, nutrition: { calories: 560, protein: 32, carbs: 30, fat: 34 }, title: "Classic Cheeseburgers", readyInMinutes: 20, servings: 4, pricePerServing: 260,
+    dishTypes: ["main course", "lunch", "dinner"], diets: [],
+    ingredients: ing([["ground beef", 1, "lb", "Meat"], ["hamburger buns", 4, "", "Bakery/Bread"], ["cheddar cheese", 4, "slices", "Cheese"], ["onion", 1, "", "Produce"]]),
+    steps: ["Divide 1 lb ground beef into 4 equal balls and press into patties about 3/4 inch thick and slightly wider than the buns. Press a shallow dent in the center of each so they stay flat.", "Season both sides with 1/2 tsp salt and 1/4 tsp pepper total (optional: 1/2 tsp garlic powder).", "Heat a skillet or griddle on medium-high for 2 minutes. Cook the patties 4 minutes without pressing them.", "Flip and cook 3–4 minutes more until 160°F inside. Add a cheese slice to each for the last minute and cover so it melts.", "Air fryer option: 375°F for 8–10 minutes, flipping halfway, adding cheese for the last minute.", "Toast the buns cut-side down in the pan for 1 minute. Serve with sliced onion and your favorite toppings."],
+  },
+  {
+    ...base, id: 900039, nutrition: { calories: 450, protein: 28, carbs: 36, fat: 21 }, title: "Stuffed Bell Peppers", readyInMinutes: 60, servings: 4, pricePerServing: 280,
+    dishTypes: ["main course", "dinner"], diets: ["gluten free"],
+    ingredients: ing([["bell pepper", 4, "", "Produce"], ["ground beef", 1, "lb", "Meat"], ["rice", 1, "cup cooked", "Pasta and Rice"], ["tomato sauce", 1, "can", "Canned and Jarred"], ["cheddar cheese", 1, "cup", "Cheese"], ["onion", 1, "", "Produce"]]),
+    steps: ["Heat the oven to 375°F.", "Cut the tops off 4 bell peppers and remove the seeds. Stand them in a baking dish.", "Heat 1 tsp oil in a skillet on medium-high. Cook 1 diced onion 3 minutes, then add 1 lb ground beef and cook 6–8 minutes until browned (160°F). Drain the fat.", "Stir in 1 cup cooked rice, 3/4 of the can of tomato sauce, 1 tsp Italian seasoning (optional), 3/4 tsp salt and 1/4 tsp pepper.", "Pack the filling into the peppers and spoon the rest of the sauce over the tops. Add 1/4 cup water to the dish and cover with foil.", "Bake covered 35 minutes, then uncover, top with 1 cup cheddar, and bake 10–15 minutes more until the peppers are tender and the cheese is bubbly."],
+  },
+  {
+    ...base, id: 900040, nutrition: { calories: 430, protein: 25, carbs: 38, fat: 19 }, title: "Sloppy Joes", readyInMinutes: 25, servings: 4, pricePerServing: 190,
+    dishTypes: ["main course", "lunch", "dinner"], diets: ["dairy free"],
+    ingredients: ing([["ground beef", 1, "lb", "Meat"], ["hamburger buns", 4, "", "Bakery/Bread"], ["ketchup", 0.5, "cup", "Condiments"], ["onion", 1, "", "Produce"], ["bell pepper", 1, "", "Produce"]]),
+    steps: ["Finely dice 1 onion and 1 bell pepper.", "Heat a skillet on medium-high. Cook 1 lb ground beef with the onion and pepper for 8–10 minutes, breaking it up, until browned (160°F). Drain the fat.", "Stir in 1/2 cup ketchup, 1/2 cup water, 1 tbsp brown sugar and 1 tsp mustard (both optional), 1 tsp Worcestershire (optional), 1/2 tsp salt and 1/4 tsp pepper.", "Turn to low and simmer 10 minutes, stirring, until thick enough to hold on a spoon.", "Toast 4 buns and pile on the filling."],
+  },
+  {
+    ...base, id: 900041, nutrition: { calories: 560, protein: 30, carbs: 62, fat: 20 }, title: "Korean Ground Beef Rice Bowls", readyInMinutes: 25, servings: 3, pricePerServing: 240,
+    dishTypes: ["main course", "dinner"], diets: ["dairy free"],
+    ingredients: ing([["ground beef", 1, "lb", "Meat"], ["rice", 1, "cup", "Pasta and Rice"], ["soy sauce", 4, "tbsp", "Ethnic Foods"], ["garlic", 3, "cloves", "Produce"], ["green onions", 3, "", "Produce"], ["brown sugar", 2, "tbsp", "Baking"]]),
+    steps: ["Rinse 1 cup rice and add it to a pot with 2 cups water and 1/2 tsp salt. Bring to a boil on high, stir once, cover, and turn to low. Simmer 18 minutes, then rest covered off the heat for 5 minutes and fluff.", "Mix 4 tbsp soy sauce, 2 tbsp brown sugar, 3 minced garlic cloves, 1 tsp grated ginger and 1 tsp sesame oil (both optional) and 1/4 tsp red pepper flakes (optional).", "Heat a skillet on medium-high and cook 1 lb ground beef 6–8 minutes, breaking it up, until browned (160°F). Drain most of the fat.", "Pour in the sauce and simmer 2–3 minutes on medium until it's absorbed and sticky.", "Serve over rice topped with 3 sliced green onions. Optional: a fried egg on top."],
+  },
+  {
+    ...base, id: 900042, nutrition: { calories: 420, protein: 38, carbs: 1, fat: 28 }, title: "Pan-Seared Pork Chops", readyInMinutes: 25, servings: 2, pricePerServing: 320,
+    dishTypes: ["main course", "dinner"], diets: ["gluten free"],
+    ingredients: ing([["pork chops", 2, "", "Meat"], ["garlic", 2, "cloves", "Produce"], ["butter", 2, "tbsp", "Milk, Eggs, Other Dairy"]]),
+    steps: ["Take 2 pork chops (about 1 inch thick) out of the fridge 15 minutes before cooking and pat them dry.", "Season both sides with 1/2 tsp salt, 1/4 tsp pepper, and 1/2 tsp paprika and 1/2 tsp garlic powder (both optional).", "Heat 1 tbsp oil in a skillet on medium-high until it shimmers. Cook the chops 4–5 minutes without moving them until deep golden.", "Flip, turn to medium, and add 2 tbsp butter and 2 smashed garlic cloves. Spoon the melted butter over the chops for 3–5 minutes until 145°F inside.", "Rest 5 minutes before cutting so they stay juicy.", "Air fryer option: 400°F for 10–12 minutes, flipping halfway, until 145°F."],
+  },
+  {
+    ...base, id: 900043, nutrition: { calories: 620, protein: 24, carbs: 70, fat: 26 }, title: "Sausage and Peppers Pasta", readyInMinutes: 30, servings: 4, pricePerServing: 230,
+    dishTypes: ["main course", "dinner"], diets: ["dairy free"],
+    ingredients: ing([["sausage", 12, "oz", "Meat"], ["pasta", 12, "oz", "Pasta and Rice"], ["bell pepper", 2, "", "Produce"], ["onion", 1, "", "Produce"], ["tomato sauce", 1, "can", "Canned and Jarred"]]),
+    steps: ["Bring a large pot of water to a boil on high and add 1 tbsp salt. Cook 12 oz penne or other pasta according to the package (usually 9–11 minutes), stirring once or twice. Save 1/2 cup pasta water, then drain.", "Slice 12 oz sausage into 1/2-inch coins (or remove the casings and crumble it). Slice 2 bell peppers and 1 onion into strips.", "Heat 1 tbsp oil in a large skillet on medium-high. Brown the sausage 5–6 minutes (160°F inside for raw sausage), then move it to a plate.", "Cook the peppers and onion in the same pan 6–7 minutes on medium until soft with some browned spots. Add 1/2 tsp Italian seasoning and a pinch of red pepper flakes (both optional) and 1/2 tsp salt.", "Add 1 can tomato sauce and the sausage, turn to low, and simmer 5 minutes.", "Toss with the pasta and a splash of pasta water."],
+  },
+  {
+    ...base, id: 900044, nutrition: { calories: 540, protein: 32, carbs: 64, fat: 16 }, title: "Garlic Butter Shrimp Pasta", readyInMinutes: 20, servings: 3, pricePerServing: 330,
+    dishTypes: ["main course", "dinner"], diets: [],
+    ingredients: ing([["shrimp", 1, "lb", "Seafood"], ["pasta", 8, "oz", "Pasta and Rice"], ["garlic", 4, "cloves", "Produce"], ["butter", 3, "tbsp", "Milk, Eggs, Other Dairy"], ["lemon", 1, "", "Produce"]]),
+    steps: ["Bring a large pot of water to a boil on high and add 1 tbsp salt. Cook 8 oz spaghetti or linguine pasta according to the package (usually 9–11 minutes), stirring once or twice. Save 1/2 cup pasta water, then drain.", "Pat 1 lb peeled shrimp dry and season with 1/2 tsp salt, 1/4 tsp pepper and 1/2 tsp paprika (optional).", "Melt 1 tbsp butter with 1 tbsp oil in a large skillet on medium-high. Cook the shrimp in one layer 1–2 minutes per side until pink and curled into a C shape. Move to a plate.", "Turn to medium-low, add 2 tbsp butter and 4 minced garlic cloves, and stir 1 minute until fragrant (don't let it brown).", "Add the pasta, shrimp, the juice of 1 lemon and 1/4 cup pasta water. Toss 1 minute. Optional: red pepper flakes and chopped parsley."],
+  },
+  {
+    ...base, id: 900045, nutrition: { calories: 380, protein: 27, carbs: 40, fat: 12 }, title: "Shrimp Tacos with Lime Slaw", readyInMinutes: 20, servings: 3, pricePerServing: 320,
+    dishTypes: ["main course", "lunch", "dinner"], diets: ["dairy free"],
+    ingredients: ing([["shrimp", 1, "lb", "Seafood"], ["flour tortillas", 6, "", "Bakery/Bread"], ["cabbage", 2, "cups", "Produce"], ["lime", 2, "", "Produce"], ["mayonnaise", 2, "tbsp", "Condiments"]]),
+    steps: ["Make the slaw: toss 2 cups shredded cabbage with 2 tbsp mayonnaise, the juice of 1 lime and a pinch of salt. Chill while you cook.", "Pat 1 lb peeled shrimp dry and toss with 1 tsp chili powder, 1/2 tsp cumin, 1/2 tsp garlic powder (all optional), 1/2 tsp salt and 1 tbsp oil.", "Heat a skillet on medium-high. Cook the shrimp in one layer 1–2 minutes per side until pink and opaque.", "Air fryer option: 400°F for 6–8 minutes, shaking halfway.", "Warm 6 tortillas in a dry skillet on medium, 20–30 seconds per side.", "Fill with shrimp and slaw and serve with lime wedges."],
+  },
+  {
+    ...base, id: 900046, nutrition: { calories: 430, protein: 20, carbs: 56, fat: 14 }, title: "Tofu and Vegetable Stir-Fry", readyInMinutes: 30, servings: 3, pricePerServing: 180,
+    dishTypes: ["main course", "dinner"], diets: ["vegan", "vegetarian", "dairy free"],
+    ingredients: ing([["tofu", 14, "oz", "Refrigerated"], ["broccoli", 2, "cups", "Produce"], ["bell pepper", 1, "", "Produce"], ["soy sauce", 3, "tbsp", "Ethnic Foods"], ["rice", 1, "cup", "Pasta and Rice"], ["garlic", 2, "cloves", "Produce"]]),
+    steps: ["Rinse 1 cup rice and add it to a pot with 2 cups water and 1/2 tsp salt. Bring to a boil on high, stir once, cover, and turn to low. Simmer 18 minutes, then rest covered off the heat for 5 minutes and fluff.", "Drain 14 oz firm tofu, wrap it in a towel and press with something heavy for 10 minutes. Cut into 3/4-inch cubes.", "Toss the tofu with 1 tbsp soy sauce and 1 tbsp cornstarch (optional, for crispier tofu).", "Heat 2 tbsp oil in a large nonstick skillet on medium-high. Cook the tofu 8–10 minutes, turning every 2 minutes, until golden on most sides. Move to a plate.", "Air fryer option for the tofu: 400°F for 12–15 minutes, shaking every 5 minutes.", "Add 2 cups broccoli, 1 sliced bell pepper and 2 tbsp water to the pan, cover, and cook 3 minutes. Uncover, add 2 minced garlic cloves, and stir 30 seconds.", "Add the tofu and 2 tbsp soy sauce (optional: 1 tsp honey or maple syrup, 1 tsp sesame oil). Toss 1 minute and serve over rice."],
+  },
+  {
+    ...base, id: 900047, nutrition: { calories: 280, protein: 16, carbs: 44, fat: 4 }, title: "Lentil Vegetable Soup", readyInMinutes: 45, servings: 5, pricePerServing: 110,
+    dishTypes: ["soup", "lunch", "dinner"], diets: ["vegan", "vegetarian", "gluten free", "dairy free"],
+    ingredients: ing([["lentils", 1, "cup", "Pasta and Rice"], ["carrots", 2, "", "Produce"], ["onion", 1, "", "Produce"], ["celery", 2, "stalks", "Produce"], ["garlic", 3, "cloves", "Produce"], ["tomato sauce", 1, "can", "Canned and Jarred"]]),
+    steps: ["Rinse 1 cup dry lentils and pick out any small stones.", "Dice 1 onion, 2 carrots and 2 celery stalks, and mince 3 garlic cloves.", "Heat 2 tbsp oil in a large pot on medium. Cook the onion, carrots and celery 7–8 minutes until soft.", "Add the garlic, 1 tsp cumin and 1/2 tsp smoked paprika (both optional), 1 tsp salt and 1/2 tsp pepper. Stir 1 minute.", "Add the lentils, 1 can tomato sauce and 6 cups water or broth. Bring to a boil on high.", "Turn to low, partly cover, and simmer 25–30 minutes until the lentils are tender. Taste and adjust salt. Optional: a squeeze of lemon."],
+  },
+  {
+    ...base, id: 900048, nutrition: { calories: 480, protein: 26, carbs: 70, fat: 10 }, title: "Lemon Tuna Pasta with Peas", readyInMinutes: 20, servings: 3, pricePerServing: 140,
+    dishTypes: ["main course", "lunch", "dinner"], diets: ["dairy free"],
+    ingredients: ing([["canned tuna", 2, "cans", "Canned and Jarred"], ["pasta", 8, "oz", "Pasta and Rice"], ["peas", 1, "cup", "Frozen"], ["lemon", 1, "", "Produce"], ["garlic", 2, "cloves", "Produce"]]),
+    steps: ["Bring a large pot of water to a boil on high and add 1 tbsp salt. Cook 8 oz short pasta according to the package (usually 9–11 minutes), stirring once or twice. Save 1/2 cup pasta water, then drain.", "Add 1 cup frozen peas to the pasta pot for the last 2 minutes of cooking.", "While it cooks, warm 2 tbsp oil in a skillet on medium-low with 2 sliced garlic cloves for 1–2 minutes until fragrant.", "Add 2 cans drained tuna and break it up. Stir 1 minute just to warm through.", "Add the pasta and peas, the zest and juice of 1 lemon, 1/4 cup pasta water, 1/2 tsp salt and 1/4 tsp pepper. Toss 1 minute. Optional: red pepper flakes or parmesan."],
+  },
+  {
+    ...base, id: 900049, nutrition: { calories: 260, protein: 30, carbs: 2, fat: 14 }, title: "Lemon Butter Baked Cod", readyInMinutes: 20, servings: 2, pricePerServing: 420,
+    dishTypes: ["main course", "dinner"], diets: ["gluten free", "pescatarian"],
+    ingredients: ing([["cod", 2, "fillets", "Seafood"], ["butter", 2, "tbsp", "Milk, Eggs, Other Dairy"], ["lemon", 1, "", "Produce"], ["garlic", 2, "cloves", "Produce"]]),
+    steps: ["Heat the oven to 400°F and lightly grease a baking dish.", "Pat 2 cod fillets dry and place them in the dish. Season with 1/2 tsp salt, 1/4 tsp pepper and 1/2 tsp paprika (optional).", "Melt 2 tbsp butter and mix with 2 minced garlic cloves and the juice of half a lemon. Spoon over the fish.", "Bake 12–15 minutes, until the fish flakes easily with a fork (145°F inside).", "Air fryer option: 380°F for 10–12 minutes.", "Serve with lemon wedges and spoon the pan juices over the top."],
+  },
+  {
+    ...base, id: 900050, nutrition: { calories: 380, protein: 28, carbs: 28, fat: 17 }, title: "Juicy Turkey Burgers", readyInMinutes: 25, servings: 4, pricePerServing: 240,
+    dishTypes: ["main course", "lunch", "dinner"], diets: ["dairy free"],
+    ingredients: ing([["ground turkey", 1, "lb", "Meat"], ["hamburger buns", 4, "", "Bakery/Bread"], ["onion", 0.5, "", "Produce"], ["garlic", 1, "clove", "Produce"]]),
+    steps: ["Grate or finely mince 1/2 onion and 1 garlic clove.", "In a bowl, mix 1 lb ground turkey with the onion and garlic, 1 tbsp Worcestershire or soy sauce (optional), 3/4 tsp salt and 1/2 tsp pepper. Don't overmix.", "Shape into 4 patties about 3/4 inch thick with a small dent in the center. Wet hands help.", "Heat 1 tbsp oil in a skillet on medium. Cook 5–6 minutes per side until 165°F inside. Turkey must be fully cooked.", "Air fryer option: 360°F for 12–14 minutes, flipping halfway, until 165°F.", "Toast the buns and add your favorite toppings."],
+  },
+  {
+    ...base, id: 900051, nutrition: { calories: 320, protein: 16, carbs: 20, fat: 20 }, title: "Shakshuka (Eggs in Tomato Sauce)", readyInMinutes: 30, servings: 2, pricePerServing: 150,
+    dishTypes: ["breakfast", "main course", "dinner"], diets: ["vegetarian", "gluten free", "dairy free"],
+    ingredients: ing([["eggs", 4, "", "Milk, Eggs, Other Dairy"], ["tomato sauce", 1, "can", "Canned and Jarred"], ["onion", 1, "", "Produce"], ["bell pepper", 1, "", "Produce"], ["garlic", 2, "cloves", "Produce"]]),
+    steps: ["Dice 1 onion and 1 bell pepper and mince 2 garlic cloves.", "Heat 2 tbsp oil in a 10-inch skillet on medium. Cook the onion and pepper 7–8 minutes until soft.", "Add the garlic, 1 tsp cumin and 1 tsp paprika (both optional), 1/2 tsp salt and 1/4 tsp pepper, and a pinch of red pepper flakes (optional). Stir 1 minute.", "Add 1 can tomato sauce and 1/4 cup water. Simmer on medium-low 8–10 minutes until slightly thick.", "Make 4 wells with a spoon and crack an egg into each. Cover and cook on low 5–8 minutes until the whites are set and the yolks are still soft.", "Serve with bread or toast for dipping. Optional: crumbled feta or herbs on top."],
+  },
+  {
+    ...base, id: 900052, nutrition: { calories: 420, protein: 18, carbs: 28, fat: 26 }, title: "Egg Salad Sandwiches", readyInMinutes: 20, servings: 2, pricePerServing: 110,
+    dishTypes: ["lunch"], diets: ["vegetarian", "dairy free"],
+    ingredients: ing([["eggs", 4, "", "Milk, Eggs, Other Dairy"], ["mayonnaise", 3, "tbsp", "Condiments"], ["bread", 4, "slices", "Bakery/Bread"]]),
+    steps: ["Put 4 eggs in a pot and cover with cold water by 1 inch. Bring to a boil on high.", "As soon as it boils, turn off the heat, cover, and let the eggs sit 10–12 minutes.", "Move the eggs to a bowl of ice water for 5 minutes, then peel.", "Chop the eggs and mix with 3 tbsp mayonnaise, 1 tsp mustard (optional), 1/4 tsp salt and 1/4 tsp pepper. Optional: 1/4 tsp paprika or chopped green onion.", "Spread on 2 slices of bread and top with the other 2."],
+  },
+  {
+    ...base, id: 900053, nutrition: { calories: 260, protein: 10, carbs: 46, fat: 5 }, title: "Hearty Minestrone Soup", readyInMinutes: 45, servings: 6, pricePerServing: 120,
+    dishTypes: ["soup", "lunch", "dinner"], diets: ["vegan", "vegetarian", "dairy free"],
+    ingredients: ing([["kidney beans", 1, "can", "Canned and Jarred"], ["pasta", 1, "cup", "Pasta and Rice"], ["carrots", 2, "", "Produce"], ["zucchini", 1, "", "Produce"], ["tomato sauce", 1, "can", "Canned and Jarred"], ["onion", 1, "", "Produce"]]),
+    steps: ["Dice 1 onion, 2 carrots and 1 zucchini. Mince 2 garlic cloves (optional).", "Heat 2 tbsp oil in a large pot on medium. Cook the onion and carrots 6–7 minutes until soft. Add the garlic for the last minute.", "Add 1 can tomato sauce, 6 cups water or broth, 1 tsp Italian seasoning (optional), 1 1/2 tsp salt and 1/2 tsp pepper. Bring to a boil on high.", "Add the zucchini and 1 can drained kidney beans. Turn to medium-low and simmer 10 minutes.", "Add 1 cup small pasta and cook 8–10 minutes more, stirring now and then, until tender. Taste and adjust salt.", "Optional: top with parmesan."],
+  },
+  {
+    ...base, id: 900054, nutrition: { calories: 640, protein: 42, carbs: 38, fat: 34 }, title: "Steak with Crispy Roasted Potatoes", readyInMinutes: 45, servings: 2, pricePerServing: 560,
+    dishTypes: ["main course", "dinner"], diets: ["gluten free"],
+    ingredients: ing([["steak", 1, "lb", "Meat"], ["potatoes", 1, "lb", "Produce"], ["butter", 2, "tbsp", "Milk, Eggs, Other Dairy"], ["garlic", 3, "cloves", "Produce"]]),
+    steps: ["Heat the oven to 425°F. Cut 1 lb potatoes into 1-inch chunks and toss with 2 tbsp oil, 1/2 tsp salt, 1/4 tsp pepper and 1/2 tsp garlic powder (optional).", "Roast the potatoes 30–35 minutes, flipping halfway, until golden and crisp. Air fryer option: 400°F for 18–20 minutes, shaking every 5 minutes.", "Take the steak out of the fridge 20 minutes early. Pat dry and season with 3/4 tsp salt and 1/2 tsp pepper.", "Heat 1 tbsp oil in a heavy skillet on high until just smoking. Cook a 1-inch steak 3–4 minutes per side for medium-rare (130–135°F) or 5 minutes per side for medium (140°F).", "For the last minute, turn to medium, add 2 tbsp butter and 3 smashed garlic cloves, and spoon the butter over the steak.", "Rest the steak 5–10 minutes, then slice against the grain and serve with the potatoes."],
+  },
 ];
 
 /** Applies the same filters the Spoonacular search would. */

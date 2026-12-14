@@ -1,4 +1,4 @@
-import { rankRecipes } from "@/lib/rank";
+import { diversify, isMinor, rankRecipes } from "@/lib/rank";
 import { filterSamples } from "@/lib/sampleRecipes";
 import type { Ingredient, Nutrition, Recipe, RecipeSearchRequest, RecipeSearchResponse } from "@/lib/types";
 import { ALLERGENS, ALLERGEN_KEYS, allergensIn } from "@/lib/allergens";
@@ -22,6 +22,7 @@ type SpoonResult = {
   diets?: string[];
   usedIngredients?: SpoonIngredient[];
   missedIngredients?: SpoonIngredient[];
+  instructions?: string | null;
   analyzedInstructions?: { steps: { step: string }[] }[];
   nutrition?: { nutrients?: { name: string; amount: number }[] };
 };
@@ -41,6 +42,39 @@ function toNutrition(r: SpoonResult): Nutrition | null {
   return { calories: get("Calories"), protein: get("Protein"), carbs: get("Carbohydrates"), fat: get("Fat") };
 }
 
+const tidy = (t: string) =>
+  t.replace(/<[^>]+>/g, " ").replace(/&nbsp;|\u00a0/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+
+/**
+ * Spoonacular's pre-split steps sometimes cut temperatures ("Preheat oven to 350°F" becomes
+ * "Preheat oven to 35"), so use the recipe's original instructions when they exist.
+ */
+function stepsFrom(r: SpoonResult): string[] {
+  const raw = r.instructions ?? "";
+  let steps: string[] = [];
+  if (/<li/i.test(raw)) {
+    steps = [...raw.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => tidy(m[1]));
+  } else if (raw.trim()) {
+    steps = raw.split(/<\/?(?:p|br|ol|ul)[^>]*>|\n+/i).map(tidy);
+    // One long paragraph: break it into steps of about two sentences each.
+    if (steps.filter(Boolean).length === 1 && steps.join("").length > 350) {
+      const sentences = tidy(raw).match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) ?? [];
+      steps = [];
+      for (let i = 0; i < sentences.length; i += 2) steps.push(sentences.slice(i, i + 2).join(" ").trim());
+    }
+  }
+  steps = steps.map((x) => x.replace(/^\d+[.)]\s*/, "").trim()).filter((x) => x.length > 2);
+  if (steps.length === 0) steps = (r.analyzedInstructions ?? []).flatMap((s) => s.steps.map((x) => tidy(x.step)));
+  // Last resort: repair a cut-off oven temperature ("oven to 35" → "oven to 350°F").
+  return steps.map((x) => x.replace(/\b((?:oven|heat)[^.]*?\bto )([2-5]\d)(?=\s*(?:$|[.,;]))/i, "$1$20°F"));
+}
+
+/** Recipes whose steps are just a link or one vague line aren't worth showing. */
+function hasUsableSteps(r: Recipe) {
+  const text = r.steps.join(" ");
+  return text.length >= 150 && !/read the (?:detailed |full )?instructions|instructions (?:on|at) |see (?:the )?(?:original|full) recipe/i.test(text);
+}
+
 function toRecipe(r: SpoonResult): Recipe {
   const seen = new Set<string>();
   const ingredients = [...(r.usedIngredients ?? []), ...(r.missedIngredients ?? [])]
@@ -55,7 +89,7 @@ function toRecipe(r: SpoonResult): Recipe {
     pricePerServing: Math.round(r.pricePerServing ?? 0),
     sourceUrl: r.sourceUrl ?? null,
     ingredients,
-    steps: (r.analyzedInstructions ?? []).flatMap((s) => s.steps.map((x) => x.step)),
+    steps: stepsFrom(r),
     dishTypes: r.dishTypes ?? [],
     diets: r.diets ?? [],
     nutrition: toNutrition(r),
@@ -64,7 +98,11 @@ function toRecipe(r: SpoonResult): Recipe {
 
 type Sort = "max-used-ingredients" | "min-missing-ingredients";
 
-async function searchSpoonacular(key: string, names: string[], body: RecipeSearchRequest, sort: Sort) {
+// Remembers recent searches for a few hours so repeating one doesn't use up the free daily limit.
+const cache = new Map<string, { at: number; recipes: Recipe[] }>();
+const CACHE_MS = 6 * 60 * 60 * 1000;
+
+async function searchSpoonacular(key: string, names: string[], body: RecipeSearchRequest, sort: Sort, number = 20) {
   const params = new URLSearchParams({
     apiKey: key,
     includeIngredients: names.join(","),
@@ -75,7 +113,7 @@ async function searchSpoonacular(key: string, names: string[], body: RecipeSearc
     addRecipeNutrition: "true",
     instructionsRequired: "true",
     ignorePantry: "true",
-    number: "30",
+    number: String(number),
   });
   if (body.type) params.set("type", body.type);
   if (body.diet) params.set("diet", body.diet);
@@ -84,10 +122,16 @@ async function searchSpoonacular(key: string, names: string[], body: RecipeSearc
     params.set("intolerances", ALLERGENS.filter((a) => body.avoid!.includes(a.key)).map((a) => a.spoonacular).join(","));
   }
 
+  const cacheKey = [...params].filter(([k]) => k !== "apiKey").join("&");
+  const hit = cache.get(cacheKey);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.recipes;
+
   const res = await fetch(`${SPOONACULAR}?${params}`, { cache: "no-store" });
   if (!res.ok) throw Object.assign(new Error(`Spoonacular ${res.status}`), { status: res.status });
   const data = (await res.json()) as { results?: SpoonResult[] };
-  return (data.results ?? []).map(toRecipe);
+  const recipes = (data.results ?? []).map(toRecipe).filter(hasUsableSteps);
+  cache.set(cacheKey, { at: Date.now(), recipes });
+  return recipes;
 }
 
 export async function POST(request: Request) {
@@ -123,19 +167,15 @@ export async function POST(request: Request) {
 
   if (key) {
     try {
-      // Two searches: recipes that use the most of your food, and recipes that need the fewest extra
-      // ingredients (more "cook now" options). Results are merged without duplicates.
-      const [mostUsed, fewestMissing] = await Promise.all([
-        searchSpoonacular(key, names, clean, "max-used-ingredients"),
-        searchSpoonacular(key, names, clean, "min-missing-ingredients"),
+      // One search for recipes that use as much of your food as possible, plus a small search for each
+      // main item (chicken, ground beef, pasta…), so every food you have gets its own dishes.
+      const mains = byUrgency.map((p) => p.name).filter((n) => !isMinor(n)).slice(0, 4);
+      const lists = await Promise.all([
+        searchSpoonacular(key, names, clean, "max-used-ingredients", 20),
+        ...mains.map((n) => searchSpoonacular(key, [n], clean, "min-missing-ingredients", 8)),
       ]);
       const seen = new Set<number>();
-      recipes = [...mostUsed, ...fewestMissing].filter((r) => !seen.has(r.id) && seen.add(r.id));
-      // Too narrow? Try again with just the three most urgent items.
-      if (recipes.length < 8 && names.length > 3) {
-        const more = await searchSpoonacular(key, names.slice(0, 3), clean, "max-used-ingredients");
-        recipes = [...recipes, ...more.filter((r) => !seen.has(r.id) && seen.add(r.id))];
-      }
+      recipes = lists.flat().filter((r) => !seen.has(r.id) && seen.add(r.id));
     } catch (e) {
       const status = (e as { status?: number }).status;
       notice =
@@ -152,16 +192,16 @@ export async function POST(request: Request) {
   const candidates = (recipes ?? filterSamples(clean.type, clean.diet, clean.maxReadyTime)).filter(
     (r) => allergensIn(r, clean.avoid ?? []).length === 0,
   );
-  let ranked = rankRecipes(candidates, pantry).slice(0, 48);
-  // Real recipes almost always need an extra sauce or spice, so also offer the built-in recipes
-  // you can make with nothing to buy. That keeps "Cook now" useful when the API is on.
+  let ranked = rankRecipes(candidates, pantry);
+  // Also include FridgeFirst's own recipes that use your food. Their steps are written in full detail,
+  // and they keep "Cook now" useful, since real recipes almost always need an extra sauce or spice.
   if (recipes) {
-    const cookNow = rankRecipes(
-      filterSamples(clean.type, clean.diet, clean.maxReadyTime).filter((r) => allergensIn(r, clean.avoid ?? []).length === 0),
-      pantry,
-    ).filter((r) => r.missing.length === 0);
-    ranked = [...ranked, ...cookNow].sort((a, b) => b.score - a.score);
+    const builtIn = filterSamples(clean.type, clean.diet, clean.maxReadyTime).filter(
+      (r) => allergensIn(r, clean.avoid ?? []).length === 0,
+    );
+    ranked = [...ranked, ...rankRecipes(builtIn, pantry)].sort((a, b) => b.score - a.score);
   }
+  ranked = diversify(ranked, pantry).slice(0, 60);
 
   return Response.json({ recipes: ranked, source, notice } satisfies RecipeSearchResponse);
 }

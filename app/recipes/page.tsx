@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import type { PantryItem, RankedRecipe, Recipe, RecipeSearchResponse } from "@/lib/types";
 import { daysUntil, money } from "@/lib/dates";
 import { STAPLES_TEXT } from "@/lib/ingredients";
-import { rankRecipes } from "@/lib/rank";
+import { rankRecipes, diversify } from "@/lib/rank";
 import Shell from "../Shell";
 import { AddToPlan, AllergyWarning, RecipeDetails, RecipeImage, snapshot } from "../RecipeParts";
 import { usePrefs } from "../usePrefs";
@@ -118,7 +118,10 @@ function Recipes({ userId }: { userId: string }) {
   // Saved recipes are re-ranked against today's pantry, so their "uses" info stays current.
   const savedRanked = useMemo(() => rankRecipes(saved, pantryForRanking, { keepAll: true }), [saved, pantryForRanking]);
   // Search results are re-ranked against the pantry as it is now, so "Cook now" stays right after you add or use up items.
-  const foundRanked = useMemo(() => rankRecipes(result?.recipes ?? [], pantryForRanking, { keepAll: true }), [result, pantryForRanking]);
+  const foundRanked = useMemo(
+    () => diversify(rankRecipes(result?.recipes ?? [], pantryForRanking, { keepAll: true }), pantryForRanking),
+    [result, pantryForRanking],
+  );
   const ranked = view === "find" ? foundRanked : savedRanked;
   const fitTest = FITS.find((f) => f.key === fit)!.test;
   const list = ranked.filter(fitTest);
