@@ -22,9 +22,11 @@ export function formatAmount(i: Pick<Ingredient, "amount" | "unit">): string {
 }
 
 export function RecipeImage({ recipe, className }: { recipe: Recipe; className: string }) {
-  if (recipe.image)
+  // Some API recipes list a photo that no longer exists; show initials instead of a broken image.
+  const [failed, setFailed] = useState<string | null>(null);
+  if (recipe.image && failed !== recipe.image)
     // eslint-disable-next-line @next/next/no-img-element -- remote recipe photos from the API
-    return <img src={recipe.image} alt="" className={className} loading="lazy" />;
+    return <img src={recipe.image} alt="" className={className} loading="lazy" onError={() => setFailed(recipe.image)} />;
   return (
     <div className={`${className} placeholder`} aria-hidden="true">
       {initials(recipe.title)}
@@ -52,7 +54,7 @@ export function RecipeDetails({
     <Sheet title={recipe.title} onClose={onClose}>
       {recipe.image && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="hero" src={recipe.image} alt="" />
+        <img className="hero" src={recipe.image} alt="" onError={(e) => (e.currentTarget.style.display = "none")} />
       )}
       <AllergyWarning recipe={recipe} allergens={allergens} />
       <div className="facts" style={{ marginBottom: 14 }}>
