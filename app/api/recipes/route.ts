@@ -152,7 +152,16 @@ export async function POST(request: Request) {
   const candidates = (recipes ?? filterSamples(clean.type, clean.diet, clean.maxReadyTime)).filter(
     (r) => allergensIn(r, clean.avoid ?? []).length === 0,
   );
-  const ranked = rankRecipes(candidates, pantry).slice(0, 48);
+  let ranked = rankRecipes(candidates, pantry).slice(0, 48);
+  // Real recipes almost always need an extra sauce or spice, so also offer the built-in recipes
+  // you can make with nothing to buy. That keeps "Cook now" useful when the API is on.
+  if (recipes) {
+    const cookNow = rankRecipes(
+      filterSamples(clean.type, clean.diet, clean.maxReadyTime).filter((r) => allergensIn(r, clean.avoid ?? []).length === 0),
+      pantry,
+    ).filter((r) => r.missing.length === 0);
+    ranked = [...ranked, ...cookNow].sort((a, b) => b.score - a.score);
+  }
 
   return Response.json({ recipes: ranked, source, notice } satisfies RecipeSearchResponse);
 }
