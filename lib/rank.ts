@@ -50,26 +50,41 @@ const MINOR = new Set(["onion", "garlic", "lemon", "lime", "butter", "ginger", "
 export const isMinor = (name: string) => MINOR.has(normalize(name));
 
 /**
- * Mixes the ranked list so one ingredient doesn't fill the whole page. Each recipe is grouped by the
- * main pantry item it uses (ignoring onion, garlic and the like, soonest-to-expire first); then the
- * groups take turns, best recipe first. With chicken, beef and rice in the pantry you get a chicken
- * dish, a beef dish, a rice dish, then the next best of each, and so on.
+ * Orders the ranked list so recipes that use MORE of your food always come first, with variety
+ * inside each level. Recipes are put in tiers by how many of your main items they use (onion, garlic
+ * and the like don't count). Inside a tier, recipes are grouped by the main item they're built around
+ * (soonest-to-expire first) and the groups take turns, best recipe first. So with ground beef and rice,
+ * every dish using both comes before dishes using only one, and those alternate beef, rice, beef…
+ * Recipes that only use onion, garlic and the like go last.
  */
 export function diversify(list: RankedRecipe[], pantry: RecipeSearchRequest["pantry"]): RankedRecipe[] {
   const days = new Map(pantry.map((p) => [p.name, p.daysLeft ?? 999]));
-  const lead = (r: RankedRecipe) =>
-    [...r.used].sort((a, b) => Number(isMinor(a)) - Number(isMinor(b)) || (days.get(a) ?? 999) - (days.get(b) ?? 999))[0] ?? "";
-  const groups = new Map<string, RankedRecipe[]>();
-  const rest: RankedRecipe[] = []; // recipes that only use onion, garlic and the like go last
+  const mains = (r: RankedRecipe) =>
+    r.used.filter((u) => !isMinor(u)).sort((a, b) => (days.get(a) ?? 999) - (days.get(b) ?? 999));
+
+  const tiers = new Map<number, RankedRecipe[]>();
   for (const r of list) {
-    const k = lead(r);
-    if (!k || isMinor(k)) rest.push(r);
-    else groups.set(k, [...(groups.get(k) ?? []), r]);
+    const n = mains(r).length;
+    tiers.set(n, [...(tiers.get(n) ?? []), r]);
   }
-  const queues = [...groups.values()];
+
   const out: RankedRecipe[] = [];
-  while (out.length < list.length - rest.length) {
-    for (const q of queues) if (q.length) out.push(q.shift()!);
+  for (const n of [...tiers.keys()].sort((a, b) => b - a)) {
+    const tier = tiers.get(n)!;
+    if (n === 0) {
+      out.push(...tier);
+      continue;
+    }
+    const groups = new Map<string, RankedRecipe[]>();
+    for (const r of tier) {
+      const k = mains(r)[0];
+      groups.set(k, [...(groups.get(k) ?? []), r]);
+    }
+    const queues = [...groups.values()];
+    const start = out.length;
+    while (out.length - start < tier.length) {
+      for (const q of queues) if (q.length) out.push(q.shift()!);
+    }
   }
-  return [...out, ...rest];
+  return out;
 }
