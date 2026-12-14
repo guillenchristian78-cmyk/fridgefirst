@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
-import type { Ingredient, PantryItem, Recipe, Slot } from "@/lib/types";
+import type { Ingredient, Nutrition, PantryItem, Recipe, Slot } from "@/lib/types";
+import { allergensIn } from "@/lib/allergens";
+import { nutritionOf } from "@/lib/sampleRecipes";
 import { addDays, monthDay, money, toISODate, today, weekdayShort } from "@/lib/dates";
 import { isStaple, sameIngredient } from "@/lib/ingredients";
 import { initials, Sheet } from "./ui";
@@ -31,19 +33,40 @@ export function RecipeImage({ recipe, className }: { recipe: Recipe; className: 
 }
 
 /** Full recipe: photo, facts, ingredients marked "have" or "need", and steps. */
-export function RecipeDetails({ recipe, pantry, onClose, footer }: { recipe: Recipe; pantry: PantryItem[]; onClose: () => void; footer?: React.ReactNode }) {
+export function RecipeDetails({
+  recipe,
+  pantry,
+  allergens,
+  onClose,
+  footer,
+}: {
+  recipe: Recipe;
+  pantry: PantryItem[];
+  allergens: string[];
+  onClose: () => void;
+  footer?: React.ReactNode;
+}) {
+  const nutrition = nutritionOf(recipe);
   return (
     <Sheet title={recipe.title} onClose={onClose}>
       {recipe.image && (
         // eslint-disable-next-line @next/next/no-img-element
         <img className="hero" src={recipe.image} alt="" />
       )}
+      <AllergyWarning recipe={recipe} allergens={allergens} />
       <div className="facts" style={{ marginBottom: 14 }}>
         {recipe.readyInMinutes > 0 && <span className="tag">{recipe.readyInMinutes} min</span>}
         <span className="tag">{money(recipe.pricePerServing)} per serving</span>
         <span className="tag">Serves {recipe.servings}</span>
       </div>
-      <h3 style={{ marginBottom: 8 }}>Ingredients</h3>
+      {nutrition && (
+        <>
+          <h3 style={{ marginBottom: 8 }}>Nutrition per serving</h3>
+          <MacroGrid n={nutrition} />
+          {recipe.sample && <p className="muted small" style={{ marginTop: 6 }}>Estimated from typical ingredient values.</p>}
+        </>
+      )}
+      <h3 style={{ margin: "16px 0 8px" }}>Ingredients</h3>
       <ul className="ing-list">
         {recipe.ingredients.map((ing) => {
           const owned = pantry.some((p) => sameIngredient(p.name, ing.name));
@@ -158,3 +181,54 @@ export function Stepper({ value, onChange, label }: { value: number; onChange: (
     </span>
   );
 }
+
+/** Red box listing which of the user's allergens a recipe contains. Shows nothing when there are none. */
+export function AllergyWarning({ recipe, allergens, compact = false }: { recipe: Recipe; allergens: string[]; compact?: boolean }) {
+  const hits = allergensIn(recipe, allergens);
+  if (!hits.length) return null;
+  if (compact)
+    return (
+      <span className="tag soon" title={hits.map((h) => `${h.label}: ${h.ingredients.join(", ")}`).join("; ")}>
+        Contains {hits.map((h) => h.label.toLowerCase()).join(", ")}
+      </span>
+    );
+  return (
+    <div className="allergy" role="alert">
+      <strong>Allergy warning.</strong>{" "}
+      {hits.map((h) => `${h.label} (${h.ingredients.join(", ").toLowerCase()})`).join("; ")}.
+    </div>
+  );
+}
+
+/** Calories and macros in a row of four. */
+export function MacroGrid({ n, goals }: { n: Nutrition; goals?: Partial<Record<keyof Nutrition, number | null>> }) {
+  const cells: [keyof Nutrition, string, string][] = [
+    ["calories", "Calories", ""],
+    ["protein", "Protein", "g"],
+    ["carbs", "Carbs", "g"],
+    ["fat", "Fat", "g"],
+  ];
+  return (
+    <div className="macros">
+      {cells.map(([k, label, unit]) => {
+        const goal = goals?.[k];
+        return (
+          <div key={k}>
+            <b>
+              {Math.round(n[k]).toLocaleString()}
+              {unit}
+            </b>
+            <span>{label}</span>
+            {goal ? <span className="of-goal">{Math.round((n[k] / goal) * 100)}% of goal</span> : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export const sumNutrition = (list: (Nutrition | null)[]): Nutrition =>
+  list.reduce<Nutrition>(
+    (t, n) => (n ? { calories: t.calories + n.calories, protein: t.protein + n.protein, carbs: t.carbs + n.carbs, fat: t.fat + n.fat } : t),
+    { calories: 0, protein: 0, carbs: 0, fat: 0 },
+  );

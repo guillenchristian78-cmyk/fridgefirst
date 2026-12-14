@@ -7,7 +7,10 @@ import type { PantryItem, RankedRecipe, Recipe, RecipeSearchResponse } from "@/l
 import { daysUntil, money } from "@/lib/dates";
 import { rankRecipes } from "@/lib/rank";
 import Shell from "../Shell";
-import { AddToPlan, RecipeDetails, RecipeImage, snapshot } from "../RecipeParts";
+import { AddToPlan, AllergyWarning, RecipeDetails, RecipeImage, snapshot } from "../RecipeParts";
+import { usePrefs } from "../usePrefs";
+import { allergenLabel } from "@/lib/allergens";
+import { nutritionOf } from "@/lib/sampleRecipes";
 import { Icon, ICONS, useToast } from "../ui";
 
 const MEALS = [
@@ -41,6 +44,8 @@ function Recipes({ userId }: { userId: string }) {
   const [open, setOpen] = useState<Recipe | null>(null);
   const [planning, setPlanning] = useState<Recipe | null>(null);
   const toast = useToast();
+  const { prefs } = usePrefs();
+  const avoid = prefs.hideAllergens ? prefs.allergens : [];
 
   const load = useCallback(async () => {
     const [p, s] = await Promise.all([
@@ -70,7 +75,7 @@ function Recipes({ userId }: { userId: string }) {
       const res = await fetch("/api/recipes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pantry: pantryForRanking, type, diet, maxReadyTime: time ? Number(time) : undefined }),
+        body: JSON.stringify({ pantry: pantryForRanking, type, diet, maxReadyTime: time ? Number(time) : undefined, avoid }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Search failed.");
@@ -131,6 +136,13 @@ function Recipes({ userId }: { userId: string }) {
                 <Select id="f-diet" label="Diet" value={diet} onChange={setDiet} options={DIETS} />
                 <Select id="f-time" label="Time" value={time} onChange={setTime} options={TIMES} />
               </div>
+              {prefs.allergens.length > 0 && (
+                <p className="muted small">
+                  {prefs.hideAllergens ? "Leaving out recipes with " : "Warning about "}
+                  {prefs.allergens.map((k) => allergenLabel(k).toLowerCase()).join(", ")}.{" "}
+                  <Link href="/settings">Change allergies</Link>
+                </p>
+              )}
               <button className="btn primary block" onClick={search} disabled={busy}>
                 {busy ? "Searching…" : `Find recipes for my ${pantry.length} items`}
               </button>
@@ -162,6 +174,7 @@ function Recipes({ userId }: { userId: string }) {
               recipe={r}
               rank={view === "find" ? i + 1 : undefined}
               saved={savedIds.has(r.id)}
+              allergens={prefs.allergens}
               onOpen={() => setOpen(r)}
               onPlan={() => setPlanning(r)}
               onSave={() => toggleSave(r)}
@@ -174,6 +187,7 @@ function Recipes({ userId }: { userId: string }) {
         <RecipeDetails
           recipe={open}
           pantry={pantry}
+          allergens={prefs.allergens}
           onClose={() => setOpen(null)}
           footer={
             <button
@@ -222,6 +236,7 @@ function RecipeCard({
   recipe: r,
   rank,
   saved,
+  allergens,
   onOpen,
   onPlan,
   onSave,
@@ -229,10 +244,12 @@ function RecipeCard({
   recipe: RankedRecipe;
   rank?: number;
   saved: boolean;
+  allergens: string[];
   onOpen: () => void;
   onPlan: () => void;
   onSave: () => void;
 }) {
+  const n = nutritionOf(r);
   return (
     <article className="recipe">
       <div className="recipe-top">
@@ -247,8 +264,21 @@ function RecipeCard({
           <div className="facts">
             <span className="tag">{money(r.pricePerServing)} / serving</span>
             {r.readyInMinutes > 0 && <span className="tag">{r.readyInMinutes} min</span>}
-            {r.expiring.length > 0 && <span className="tag soon">Uses {r.expiring.length} expiring</span>}
+            {r.expiring.length > 0 && <span className="tag herb">Uses {r.expiring.length} expiring</span>}
           </div>
+          {n && (
+            <div className="facts" style={{ marginTop: 6 }}>
+              <span className="tag">{n.calories} cal</span>
+              <span className="tag">{n.protein}g protein</span>
+              <span className="tag">{n.carbs}g carbs</span>
+              <span className="tag">{n.fat}g fat</span>
+            </div>
+          )}
+          {allergens.length > 0 && (
+            <div className="facts" style={{ marginTop: 6 }}>
+              <AllergyWarning recipe={r} allergens={allergens} compact />
+            </div>
+          )}
         </div>
       </div>
       <div style={{ padding: "0 14px" }}>

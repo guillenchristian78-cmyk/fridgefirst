@@ -39,9 +39,14 @@ export default function Shell({
             FridgeFirst
           </Link>
           {ready && (
-            <button className="link-btn" onClick={() => supabase.auth.signOut()}>
-              Log out
-            </button>
+            <div className="toplinks">
+              <Link href="/settings" className="link-btn" aria-current={path === "/settings" ? "page" : undefined}>
+                Settings
+              </Link>
+              <button className="link-btn" onClick={() => supabase.auth.signOut()}>
+                Log out
+              </button>
+            </div>
           )}
         </div>
         <div className="titlerow">

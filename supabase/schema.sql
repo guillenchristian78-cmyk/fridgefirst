@@ -34,8 +34,11 @@ create table if not exists public.ff_meal_plan (
   day         date not null,
   slot        text not null check (slot in ('breakfast', 'lunch', 'dinner')),
   servings    integer not null default 2 check (servings between 1 and 12),
+  eaten       boolean not null default false,
   recipe      jsonb not null
 );
+-- Added later: lets the user mark a planned meal as eaten (calorie tracking).
+alter table public.ff_meal_plan add column if not exists eaten boolean not null default false;
 create index if not exists ff_meal_plan_user_day_idx on public.ff_meal_plan (user_id, day);
 
 -- 4. Grocery list.

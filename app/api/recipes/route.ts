@@ -1,6 +1,7 @@
 import { rankRecipes } from "@/lib/rank";
 import { filterSamples } from "@/lib/sampleRecipes";
-import type { Ingredient, Recipe, RecipeSearchRequest, RecipeSearchResponse } from "@/lib/types";
+import type { Ingredient, Nutrition, Recipe, RecipeSearchRequest, RecipeSearchResponse } from "@/lib/types";
+import { ALLERGENS, ALLERGEN_KEYS, allergensIn } from "@/lib/allergens";
 
 // Recipe search runs on the server so the Spoonacular key never reaches the browser.
 
@@ -22,6 +23,7 @@ type SpoonResult = {
   usedIngredients?: SpoonIngredient[];
   missedIngredients?: SpoonIngredient[];
   analyzedInstructions?: { steps: { step: string }[] }[];
+  nutrition?: { nutrients?: { name: string; amount: number }[] };
 };
 
 const toIngredient = (i: SpoonIngredient): Ingredient => ({
@@ -31,6 +33,13 @@ const toIngredient = (i: SpoonIngredient): Ingredient => ({
   // Spoonacular sometimes lists several aisles ("Produce;Spices"); keep the first.
   aisle: (i.aisle || "Other").split(";")[0].trim() || "Other",
 });
+
+function toNutrition(r: SpoonResult): Nutrition | null {
+  const list = r.nutrition?.nutrients;
+  if (!list?.length) return null;
+  const get = (name: string) => Math.round(list.find((n) => n.name === name)?.amount ?? 0);
+  return { calories: get("Calories"), protein: get("Protein"), carbs: get("Carbohydrates"), fat: get("Fat") };
+}
 
 function toRecipe(r: SpoonResult): Recipe {
   const seen = new Set<string>();
@@ -49,6 +58,7 @@ function toRecipe(r: SpoonResult): Recipe {
     steps: (r.analyzedInstructions ?? []).flatMap((s) => s.steps.map((x) => x.step)),
     dishTypes: r.dishTypes ?? [],
     diets: r.diets ?? [],
+    nutrition: toNutrition(r),
   };
 }
 
@@ -60,6 +70,7 @@ async function searchSpoonacular(key: string, names: string[], body: RecipeSearc
     fillIngredients: "true",
     addRecipeInformation: "true",
     addRecipeInstructions: "true",
+    addRecipeNutrition: "true",
     instructionsRequired: "true",
     ignorePantry: "true",
     number: "20",
@@ -67,6 +78,9 @@ async function searchSpoonacular(key: string, names: string[], body: RecipeSearc
   if (body.type) params.set("type", body.type);
   if (body.diet) params.set("diet", body.diet);
   if (body.maxReadyTime) params.set("maxReadyTime", String(body.maxReadyTime));
+  if (body.avoid?.length) {
+    params.set("intolerances", ALLERGENS.filter((a) => body.avoid!.includes(a.key)).map((a) => a.spoonacular).join(","));
+  }
 
   const res = await fetch(`${SPOONACULAR}?${params}`, { cache: "no-store" });
   if (!res.ok) throw Object.assign(new Error(`Spoonacular ${res.status}`), { status: res.status });
@@ -94,6 +108,7 @@ export async function POST(request: Request) {
     type: body.type && TYPES.has(body.type) ? body.type : undefined,
     diet: body.diet && DIETS.has(body.diet) ? body.diet : undefined,
     maxReadyTime: body.maxReadyTime && body.maxReadyTime > 0 ? Math.min(body.maxReadyTime, 240) : undefined,
+    avoid: Array.isArray(body.avoid) ? body.avoid.filter((k) => ALLERGEN_KEYS.has(k)) : [],
   };
 
   // Ask for recipes built around the items that expire first (Spoonacular works best with a short list).
@@ -125,7 +140,11 @@ export async function POST(request: Request) {
   }
 
   const source: RecipeSearchResponse["source"] = recipes ? "spoonacular" : "sample";
-  const ranked = rankRecipes(recipes ?? filterSamples(clean.type, clean.diet, clean.maxReadyTime), pantry).slice(0, 12);
+  // Double-check the API's allergy filter against the ingredient list, and apply it to the built-in recipes.
+  const candidates = (recipes ?? filterSamples(clean.type, clean.diet, clean.maxReadyTime)).filter(
+    (r) => allergensIn(r, clean.avoid ?? []).length === 0,
+  );
+  const ranked = rankRecipes(candidates, pantry).slice(0, 12);
 
   return Response.json({ recipes: ranked, source, notice } satisfies RecipeSearchResponse);
 }

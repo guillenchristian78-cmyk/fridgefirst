@@ -1,6 +1,9 @@
 /** One ingredient line of a recipe. `aisle` is the store section, e.g. "Produce". */
 export type Ingredient = { name: string; amount: number; unit: string; aisle: string };
 
+/** Per-serving nutrition. Calories in kcal, the rest in grams. */
+export type Nutrition = { calories: number; protein: number; carbs: number; fat: number };
+
 /** A recipe as the app uses it, whether it came from Spoonacular or the built-in samples. */
 export type Recipe = {
   id: number;
@@ -15,6 +18,8 @@ export type Recipe = {
   steps: string[];
   dishTypes: string[];
   diets: string[];
+  /** Per serving. Null when the source has no nutrition data. */
+  nutrition?: Nutrition | null;
   sample?: boolean;
 };
 
@@ -45,6 +50,7 @@ export type PlannedMeal = {
   day: string;
   slot: Slot;
   servings: number;
+  eaten: boolean;
   recipe: Recipe;
 };
 
@@ -63,6 +69,8 @@ export type RecipeSearchRequest = {
   type?: string;
   diet?: string;
   maxReadyTime?: number;
+  /** Allergen keys from lib/allergens.ts; recipes containing them are left out. */
+  avoid?: string[];
 };
 
 export type RecipeSearchResponse = {
