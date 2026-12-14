@@ -4,7 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Ingredient, Nutrition, PantryItem, Recipe, Slot } from "@/lib/types";
 import { allergensIn } from "@/lib/allergens";
-import { nutritionOf } from "@/lib/sampleRecipes";
+import { nutritionOf, stepsOf } from "@/lib/sampleRecipes";
 import { addDays, monthDay, money, toISODate, today, weekdayShort } from "@/lib/dates";
 import { isStaple, sameIngredient } from "@/lib/ingredients";
 import { initials, Sheet } from "./ui";
@@ -47,6 +47,7 @@ export function RecipeDetails({
   footer?: React.ReactNode;
 }) {
   const nutrition = nutritionOf(recipe);
+  const steps = stepsOf(recipe);
   return (
     <Sheet title={recipe.title} onClose={onClose}>
       {recipe.image && (
@@ -82,11 +83,11 @@ export function RecipeDetails({
           );
         })}
       </ul>
-      {recipe.steps.length > 0 && (
+      {steps.length > 0 && (
         <>
           <h3 style={{ margin: "18px 0 8px" }}>Steps</h3>
           <ol className="steps">
-            {recipe.steps.map((s, i) => (
+            {steps.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
           </ol>
