@@ -31,8 +31,25 @@ export function sameIngredient(pantryName: string, recipeName: string): boolean 
   if (!a || !b) return false;
   if (a === b) return true;
   const contains = (long: string, short: string) => new RegExp(`(^| )${short}( |$)`).test(long);
-  return contains(b, a) || contains(a, b);
+  if (!contains(b, a) && !contains(a, b)) return false;
+  // "Peanut butter" contains the word "butter" but isn't butter. If the longer name holds one of
+  // these different foods and the shorter name is only part of it, they don't match.
+  const [long, short] = a.length >= b.length ? [a, b] : [b, a];
+  return !DIFFERENT_FOODS.some(([c, only]) => contains(long, c) && contains(c, short) && c !== short && (!only || only === short));
 }
+
+const DIFFERENT_FOODS = [
+  "peanut butter", "almond butter", "apple butter", "sweet potato", "coconut milk", "almond milk", "oat milk",
+  "soy milk", "chicken broth", "beef broth", "vegetable broth", "chicken stock", "beef stock", "green bean",
+  "green onion", "cream cheese", "sour cream", "ice cream", "tomato sauce", "tomato paste", "egg noodle:egg",
+  "rice vinegar:rice", "rice noodle:rice", "corn tortilla:corn", "hot sauce", "pineapple juice", "orange juice", "apple juice",
+  "garlic powder", "onion powder", "chili powder", "coconut oil", "peanut oil", "sesame oil", "bread crumb:bread",
+  "breadcrumb", "caesar dressing", "ranch dressing", "chocolate chip",
+  // "compound:word" blocks only that word: "tortillas" still matches "corn tortillas", "corn" doesn't.
+].map((entry) => {
+  const [c, only] = entry.split(":");
+  return [normalize(c), only ? normalize(only) : null] as const;
+});
 
 /** Suggestions for the "add item" box. */
 export const COMMON_INGREDIENTS = [
