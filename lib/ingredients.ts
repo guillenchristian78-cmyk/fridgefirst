@@ -1,7 +1,12 @@
 // Ingredient name helpers shared by the browser and the server.
 
+/** Shown to users so they know what "nothing to buy" assumes. */
+export const STAPLES_TEXT = "salt, pepper, cooking oil and water";
 /** Things almost every kitchen has, so they never count as "missing". */
-const STAPLES = ["salt", "pepper", "black pepper", "water", "ice", "salt and pepper", "kosher salt", "sea salt"];
+const STAPLES = [
+  "salt", "pepper", "black pepper", "water", "ice", "salt and pepper", "kosher salt", "sea salt",
+  "oil", "olive oil", "vegetable oil", "canola oil", "cooking oil", "cooking spray", "extra virgin olive oil",
+];
 
 /** Lowercase, drop extra words, and turn simple plurals into singular: "Fresh Tomatoes" → "tomato". */
 export function normalize(name: string): string {

@@ -94,6 +94,127 @@ export const SAMPLE_RECIPES: Recipe[] = [
     ingredients: ing([["pasta", 12, "oz", "Pasta and Rice"], ["zucchini", 2, "", "Produce"], ["mushrooms", 8, "oz", "Produce"], ["garlic", 2, "cloves", "Produce"], ["parmesan", 0.5, "cup", "Cheese"], ["olive oil", 2, "tbsp", "Oil, Vinegar, Salad Dressing"]]),
     steps: ["Boil the pasta.", "Sauté sliced mushrooms and zucchini in oil until golden, then add garlic.", "Toss with the drained pasta and parmesan."],
   },
+  // Short, few-ingredient recipes, so "Cook now" has options even with a small pantry.
+  {
+    ...base, id: 900015, nutrition: { calories: 310, protein: 18, carbs: 26, fat: 15 }, title: "Scrambled Eggs on Toast", readyInMinutes: 10, servings: 1, pricePerServing: 110,
+    dishTypes: ["breakfast"], diets: ["vegetarian"],
+    ingredients: ing([["eggs", 3, "", "Milk, Eggs, Other Dairy"], ["bread", 2, "slices", "Bakery/Bread"], ["butter", 1, "tsp", "Milk, Eggs, Other Dairy"]]),
+    steps: ["Toast the bread.", "Whisk the eggs with a pinch of salt.", "Cook in butter over low heat, stirring, until just set.", "Pile onto the toast."],
+  },
+  {
+    ...base, id: 900016, nutrition: { calories: 420, protein: 13, carbs: 64, fat: 12 }, title: "Fried Rice with Egg", readyInMinutes: 15, servings: 2, pricePerServing: 95,
+    dishTypes: ["main course", "lunch", "dinner"], diets: ["vegetarian", "dairy free"],
+    ingredients: ing([["rice", 1.5, "cups", "Pasta and Rice"], ["eggs", 2, "", "Milk, Eggs, Other Dairy"], ["soy sauce", 2, "tbsp", "Ethnic Foods"], ["green onions", 2, "", "Produce"]]),
+    steps: ["Use leftover or freshly cooked, cooled rice.", "Scramble the eggs in an oiled pan and set aside.", "Fry the rice until hot, add soy sauce, eggs and sliced green onion."],
+  },
+  {
+    ...base, id: 900017, nutrition: { calories: 440, protein: 17, carbs: 32, fat: 27 }, title: "Grilled Cheese Sandwich", readyInMinutes: 10, servings: 1, pricePerServing: 120,
+    dishTypes: ["lunch", "main course"], diets: ["vegetarian"],
+    ingredients: ing([["bread", 2, "slices", "Bakery/Bread"], ["cheddar cheese", 2, "slices", "Cheese"], ["butter", 1, "tbsp", "Milk, Eggs, Other Dairy"]]),
+    steps: ["Butter the outside of each slice.", "Put cheese between the slices.", "Cook in a pan over medium heat until golden on both sides."],
+  },
+  {
+    ...base, id: 900018, nutrition: { calories: 350, protein: 11, carbs: 45, fat: 16 }, title: "Peanut Butter Banana Toast", readyInMinutes: 5, servings: 1, pricePerServing: 75,
+    dishTypes: ["breakfast", "snack"], diets: ["vegetarian", "dairy free"],
+    ingredients: ing([["bread", 2, "slices", "Bakery/Bread"], ["peanut butter", 2, "tbsp", "Nut butters, Jams, and Honey"], ["bananas", 1, "", "Produce"]]),
+    steps: ["Toast the bread.", "Spread with peanut butter.", "Top with sliced banana."],
+  },
+  {
+    ...base, id: 900019, nutrition: { calories: 400, protein: 15, carbs: 55, fat: 14 }, title: "Baked Potato with Cheese and Broccoli", readyInMinutes: 45, servings: 2, pricePerServing: 130,
+    dishTypes: ["main course", "lunch", "dinner"], diets: ["vegetarian", "gluten free"],
+    ingredients: ing([["potatoes", 2, "", "Produce"], ["broccoli", 1, "cup", "Produce"], ["cheddar cheese", 0.5, "cup", "Cheese"]]),
+    steps: ["Bake the potatoes at 400°F for 45 minutes (or microwave 8–10).", "Steam the broccoli.", "Split the potatoes and top with broccoli and cheese."],
+  },
+  {
+    ...base, id: 900020, nutrition: { calories: 480, protein: 15, carbs: 88, fat: 7 }, title: "Simple Tomato Pasta", readyInMinutes: 20, servings: 2, pricePerServing: 110,
+    dishTypes: ["main course", "dinner"], diets: ["vegan", "vegetarian", "dairy free"],
+    ingredients: ing([["pasta", 8, "oz", "Pasta and Rice"], ["tomato sauce", 1, "can", "Canned and Jarred"], ["garlic", 2, "cloves", "Produce"]]),
+    steps: ["Boil the pasta.", "Warm the garlic in oil, then add the tomato sauce and simmer 10 minutes.", "Toss with the drained pasta."],
+  },
+  {
+    ...base, id: 900021, nutrition: { calories: 520, protein: 45, carbs: 60, fat: 9 }, title: "Chicken and Rice", readyInMinutes: 30, servings: 2, pricePerServing: 230,
+    dishTypes: ["main course", "dinner"], diets: ["gluten free", "dairy free"],
+    ingredients: ing([["chicken breast", 1, "lb", "Meat"], ["rice", 1, "cup", "Pasta and Rice"], ["garlic", 2, "cloves", "Produce"]]),
+    steps: ["Cook the rice.", "Season the chicken and cook it in a hot oiled pan, 6 minutes per side.", "Add garlic for the last minute, slice and serve over rice."],
+  },
+  {
+    ...base, id: 900022, nutrition: { calories: 450, protein: 15, carbs: 66, fat: 13 }, title: "Egg Fried Noodles", readyInMinutes: 15, servings: 2, pricePerServing: 90,
+    dishTypes: ["main course", "lunch"], diets: ["vegetarian", "dairy free"],
+    ingredients: ing([["pasta", 6, "oz", "Pasta and Rice"], ["eggs", 2, "", "Milk, Eggs, Other Dairy"], ["soy sauce", 2, "tbsp", "Ethnic Foods"], ["garlic", 1, "clove", "Produce"]]),
+    steps: ["Boil the noodles and drain.", "Fry garlic in oil, add noodles and soy sauce.", "Push to the side, scramble the eggs, then toss together."],
+  },
+  {
+    ...base, id: 900023, nutrition: { calories: 520, protein: 22, carbs: 68, fat: 17 }, title: "Bean and Cheese Burrito", readyInMinutes: 10, servings: 2, pricePerServing: 130,
+    dishTypes: ["main course", "lunch", "dinner"], diets: ["vegetarian"],
+    ingredients: ing([["flour tortillas", 2, "", "Bakery/Bread"], ["black beans", 1, "can", "Canned and Jarred"], ["cheddar cheese", 0.5, "cup", "Cheese"]]),
+    steps: ["Warm and mash the beans.", "Spoon onto tortillas, add cheese, and roll up.", "Toast seam-side down in a pan."],
+  },
+  {
+    ...base, id: 900024, nutrition: { calories: 320, protein: 12, carbs: 52, fat: 7 }, title: "Overnight Oats", readyInMinutes: 5, servings: 1, pricePerServing: 70,
+    dishTypes: ["breakfast"], diets: ["vegetarian"],
+    ingredients: ing([["oats", 0.5, "cup", "Cereal"], ["milk", 0.5, "cup", "Milk, Eggs, Other Dairy"], ["honey", 1, "tbsp", "Nut butters, Jams, and Honey"]]),
+    steps: ["Stir oats, milk and honey together in a jar.", "Refrigerate overnight and eat cold."],
+  },
+  {
+    ...base, id: 900025, nutrition: { calories: 390, protein: 26, carbs: 30, fat: 18 }, title: "Tuna Salad Sandwich", readyInMinutes: 10, servings: 2, pricePerServing: 150,
+    dishTypes: ["lunch"], diets: ["dairy free"],
+    ingredients: ing([["canned tuna", 1, "can", "Canned and Jarred"], ["mayonnaise", 2, "tbsp", "Condiments"], ["bread", 4, "slices", "Bakery/Bread"]]),
+    steps: ["Drain the tuna and mix it with mayonnaise and pepper.", "Spread on bread and close the sandwiches."],
+  },
+  {
+    ...base, id: 900026, nutrition: { calories: 160, protein: 4, carbs: 20, fat: 8 }, title: "Garlic Roasted Vegetables", readyInMinutes: 30, servings: 3, pricePerServing: 110,
+    dishTypes: ["side dish", "dinner"], diets: ["vegan", "vegetarian", "gluten free", "dairy free"],
+    ingredients: ing([["broccoli", 2, "cups", "Produce"], ["carrots", 3, "", "Produce"], ["garlic", 3, "cloves", "Produce"]]),
+    steps: ["Heat the oven to 425°F.", "Toss chopped vegetables and garlic with oil and salt.", "Roast 20–25 minutes until browned."],
+  },
+  {
+    ...base, id: 900027, nutrition: { calories: 400, protein: 26, carbs: 2, fat: 32 }, title: "Cheese Omelette", readyInMinutes: 10, servings: 1, pricePerServing: 90,
+    dishTypes: ["breakfast"], diets: ["vegetarian", "gluten free"],
+    ingredients: ing([["eggs", 3, "", "Milk, Eggs, Other Dairy"], ["cheddar cheese", 0.25, "cup", "Cheese"]]),
+    steps: ["Whisk the eggs with salt.", "Cook in an oiled pan until almost set.", "Add cheese, fold and serve."],
+  },
+  {
+    ...base, id: 900028, nutrition: { calories: 410, protein: 14, carbs: 78, fat: 3 }, title: "Rice and Beans", readyInMinutes: 25, servings: 3, pricePerServing: 85,
+    dishTypes: ["main course", "lunch", "dinner"], diets: ["vegan", "vegetarian", "gluten free", "dairy free"],
+    ingredients: ing([["rice", 1, "cup", "Pasta and Rice"], ["black beans", 1, "can", "Canned and Jarred"], ["onion", 1, "", "Produce"]]),
+    steps: ["Cook the rice.", "Soften diced onion in oil, add beans and a splash of water and simmer 5 minutes.", "Serve the beans over the rice."],
+  },
+  {
+    ...base, id: 900029, nutrition: { calories: 560, protein: 40, carbs: 40, fat: 26 }, title: "Chicken Quesadilla", readyInMinutes: 15, servings: 2, pricePerServing: 220,
+    dishTypes: ["main course", "lunch", "dinner"], diets: [],
+    ingredients: ing([["flour tortillas", 2, "", "Bakery/Bread"], ["chicken breast", 0.5, "lb", "Meat"], ["cheddar cheese", 0.75, "cup", "Cheese"]]),
+    steps: ["Cook and shred or dice the chicken.", "Fill tortillas with chicken and cheese and fold.", "Cook in a dry pan until crisp on both sides."],
+  },
+  {
+    ...base, id: 900030, nutrition: { calories: 520, protein: 17, carbs: 80, fat: 15 }, title: "Buttered Noodles with Parmesan", readyInMinutes: 15, servings: 2, pricePerServing: 85,
+    dishTypes: ["main course", "dinner"], diets: ["vegetarian"],
+    ingredients: ing([["pasta", 8, "oz", "Pasta and Rice"], ["butter", 2, "tbsp", "Milk, Eggs, Other Dairy"], ["parmesan", 0.25, "cup", "Cheese"]]),
+    steps: ["Boil the pasta.", "Drain and toss with butter, parmesan and black pepper."],
+  },
+  {
+    ...base, id: 900031, nutrition: { calories: 330, protein: 15, carbs: 34, fat: 15 }, title: "Egg and Potato Breakfast Skillet", readyInMinutes: 25, servings: 2, pricePerServing: 90,
+    dishTypes: ["breakfast"], diets: ["vegetarian", "gluten free", "dairy free"],
+    ingredients: ing([["potatoes", 2, "", "Produce"], ["eggs", 4, "", "Milk, Eggs, Other Dairy"], ["onion", 1, "", "Produce"]]),
+    steps: ["Dice the potatoes and onion and cook in oil, covered, until tender.", "Uncover and brown them.", "Crack in the eggs and cover until set."],
+  },
+  {
+    ...base, id: 900032, nutrition: { calories: 250, protein: 6, carbs: 48, fat: 4 }, title: "Spinach Garlic Rice", readyInMinutes: 20, servings: 2, pricePerServing: 70,
+    dishTypes: ["side dish", "lunch"], diets: ["vegan", "vegetarian", "gluten free", "dairy free"],
+    ingredients: ing([["rice", 1, "cup", "Pasta and Rice"], ["spinach", 2, "cups", "Produce"], ["garlic", 2, "cloves", "Produce"]]),
+    steps: ["Cook the rice.", "Sauté garlic in oil, add spinach until wilted.", "Fold into the rice."],
+  },
+  {
+    ...base, id: 900033, nutrition: { calories: 280, protein: 18, carbs: 44, fat: 4 }, title: "Yogurt with Banana and Honey", readyInMinutes: 5, servings: 1, pricePerServing: 120,
+    dishTypes: ["breakfast", "snack"], diets: ["vegetarian", "gluten free"],
+    ingredients: ing([["greek yogurt", 1, "cup", "Milk, Eggs, Other Dairy"], ["bananas", 1, "", "Produce"], ["honey", 1, "tbsp", "Nut butters, Jams, and Honey"]]),
+    steps: ["Slice the banana over the yogurt.", "Drizzle with honey."],
+  },
+  {
+    ...base, id: 900034, nutrition: { calories: 480, protein: 28, carbs: 34, fat: 25 }, title: "Beef Tacos", readyInMinutes: 20, servings: 3, pricePerServing: 240,
+    dishTypes: ["main course", "dinner"], diets: ["dairy free"],
+    ingredients: ing([["ground beef", 1, "lb", "Meat"], ["flour tortillas", 6, "", "Bakery/Bread"], ["salsa", 0.5, "cup", "Ethnic Foods"], ["onion", 1, "", "Produce"]]),
+    steps: ["Brown the beef with diced onion and season.", "Warm the tortillas.", "Fill with beef and top with salsa."],
+  },
 ];
 
 /** Applies the same filters the Spoonacular search would. */

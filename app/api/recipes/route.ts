@@ -62,18 +62,20 @@ function toRecipe(r: SpoonResult): Recipe {
   };
 }
 
-async function searchSpoonacular(key: string, names: string[], body: RecipeSearchRequest) {
+type Sort = "max-used-ingredients" | "min-missing-ingredients";
+
+async function searchSpoonacular(key: string, names: string[], body: RecipeSearchRequest, sort: Sort) {
   const params = new URLSearchParams({
     apiKey: key,
     includeIngredients: names.join(","),
-    sort: "max-used-ingredients",
+    sort,
     fillIngredients: "true",
     addRecipeInformation: "true",
     addRecipeInstructions: "true",
     addRecipeNutrition: "true",
     instructionsRequired: "true",
     ignorePantry: "true",
-    number: "20",
+    number: "30",
   });
   if (body.type) params.set("type", body.type);
   if (body.diet) params.set("diet", body.diet);
@@ -121,12 +123,18 @@ export async function POST(request: Request) {
 
   if (key) {
     try {
-      recipes = await searchSpoonacular(key, names, clean);
+      // Two searches: recipes that use the most of your food, and recipes that need the fewest extra
+      // ingredients (more "cook now" options). Results are merged without duplicates.
+      const [mostUsed, fewestMissing] = await Promise.all([
+        searchSpoonacular(key, names, clean, "max-used-ingredients"),
+        searchSpoonacular(key, names, clean, "min-missing-ingredients"),
+      ]);
+      const seen = new Set<number>();
+      recipes = [...mostUsed, ...fewestMissing].filter((r) => !seen.has(r.id) && seen.add(r.id));
       // Too narrow? Try again with just the three most urgent items.
-      if (recipes.length < 4 && names.length > 3) {
-        const more = await searchSpoonacular(key, names.slice(0, 3), clean);
-        const ids = new Set(recipes.map((r) => r.id));
-        recipes = [...recipes, ...more.filter((r) => !ids.has(r.id))];
+      if (recipes.length < 8 && names.length > 3) {
+        const more = await searchSpoonacular(key, names.slice(0, 3), clean, "max-used-ingredients");
+        recipes = [...recipes, ...more.filter((r) => !seen.has(r.id) && seen.add(r.id))];
       }
     } catch (e) {
       const status = (e as { status?: number }).status;
@@ -144,7 +152,7 @@ export async function POST(request: Request) {
   const candidates = (recipes ?? filterSamples(clean.type, clean.diet, clean.maxReadyTime)).filter(
     (r) => allergensIn(r, clean.avoid ?? []).length === 0,
   );
-  const ranked = rankRecipes(candidates, pantry).slice(0, 12);
+  const ranked = rankRecipes(candidates, pantry).slice(0, 48);
 
   return Response.json({ recipes: ranked, source, notice } satisfies RecipeSearchResponse);
 }

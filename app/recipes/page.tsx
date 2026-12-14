@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { PantryItem, RankedRecipe, Recipe, RecipeSearchResponse } from "@/lib/types";
 import { daysUntil, money } from "@/lib/dates";
+import { STAPLES_TEXT } from "@/lib/ingredients";
 import { rankRecipes } from "@/lib/rank";
 import Shell from "../Shell";
 import { AddToPlan, AllergyWarning, RecipeDetails, RecipeImage, snapshot } from "../RecipeParts";
@@ -22,6 +23,15 @@ const DIETS = [
 const TIMES = [["", "Any time"], ["15", "15 min or less"], ["30", "30 min or less"], ["45", "45 min or less"], ["60", "1 hour or less"]];
 
 const LAST_SEARCH = "ff-last-search";
+const PAGE = 12;
+
+/** "Cook now" = nothing to buy; "Need to buy" = one or more ingredients missing. */
+type Fit = "all" | "now" | "buy";
+const FITS: { key: Fit; label: string; test: (r: RankedRecipe) => boolean }[] = [
+  { key: "all", label: "All", test: () => true },
+  { key: "now", label: "Cook now", test: (r) => r.missing.length === 0 },
+  { key: "buy", label: "Need to buy", test: (r) => r.missing.length > 0 },
+];
 
 export default function RecipesPage() {
   return (
@@ -35,6 +45,8 @@ function Recipes({ userId }: { userId: string }) {
   const [pantry, setPantry] = useState<PantryItem[] | null>(null);
   const [saved, setSaved] = useState<Recipe[]>([]);
   const [view, setView] = useState<"find" | "saved">("find");
+  const [fit, setFit] = useState<Fit>("all");
+  const [shown, setShown] = useState(PAGE);
   const [type, setType] = useState("");
   const [diet, setDiet] = useState("");
   const [time, setTime] = useState("");
@@ -80,6 +92,7 @@ function Recipes({ userId }: { userId: string }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Search failed.");
       setResult(data);
+      setShown(PAGE);
       try {
         sessionStorage.setItem(`${LAST_SEARCH}-${userId}`, JSON.stringify(data));
       } catch {}
@@ -104,17 +117,25 @@ function Recipes({ userId }: { userId: string }) {
 
   // Saved recipes are re-ranked against today's pantry, so their "uses" info stays current.
   const savedRanked = useMemo(() => rankRecipes(saved, pantryForRanking, { keepAll: true }), [saved, pantryForRanking]);
-  const list = view === "find" ? result?.recipes ?? [] : savedRanked;
+  // Search results are re-ranked against the pantry as it is now, so "Cook now" stays right after you add or use up items.
+  const foundRanked = useMemo(() => rankRecipes(result?.recipes ?? [], pantryForRanking, { keepAll: true }), [result, pantryForRanking]);
+  const ranked = view === "find" ? foundRanked : savedRanked;
+  const fitTest = FITS.find((f) => f.key === fit)!.test;
+  const list = ranked.filter(fitTest);
+  const chooseFit = (f: Fit) => {
+    setFit(f);
+    setShown(PAGE);
+  };
 
   if (pantry === null) return <p className="muted pad">Loading…</p>;
 
   return (
     <>
       <div className="seg" role="group" aria-label="Show">
-        <button type="button" aria-pressed={view === "find"} onClick={() => setView("find")}>
+        <button type="button" aria-pressed={view === "find"} onClick={() => { setView("find"); setShown(PAGE); }}>
           Find recipes
         </button>
-        <button type="button" aria-pressed={view === "saved"} onClick={() => setView("saved")}>
+        <button type="button" aria-pressed={view === "saved"} onClick={() => { setView("saved"); setShown(PAGE); }}>
           Saved ({saved.length})
         </button>
       </div>
@@ -166,9 +187,35 @@ function Recipes({ userId }: { userId: string }) {
         </div>
       )}
 
+      {ranked.length > 0 && (
+        <div className="section">
+          <div className="chips" role="group" aria-label="Filter recipes">
+            {FITS.map((f) => (
+              <button key={f.key} type="button" className="chip" aria-pressed={fit === f.key} onClick={() => chooseFit(f.key)}>
+                {f.label} ({ranked.filter(f.test).length})
+              </button>
+            ))}
+          </div>
+          <p className="muted small" style={{ marginTop: 8 }}>
+            {fit === "now"
+              ? `Meals you can make with only what's in your pantry (plus basics: ${STAPLES_TEXT}).`
+              : fit === "buy"
+                ? "Meals that use your food but need a few more ingredients, fewest to buy first."
+                : "Every match, best first."}
+          </p>
+        </div>
+      )}
+
+      {ranked.length > 0 && list.length === 0 && (
+        <div className="empty section">
+          <h3>{fit === "now" ? "Nothing you can make with only what you have" : "Every match can be made without shopping"}</h3>
+          <p>{fit === "now" ? "Try Need to buy, or add more of what's in your kitchen to the pantry." : "Switch to Cook now to see them."}</p>
+        </div>
+      )}
+
       {list.length > 0 && (
         <div className="recipe-list section">
-          {list.map((r, i) => (
+          {(fit === "buy" ? [...list].sort((a, b) => a.missing.length - b.missing.length || b.score - a.score) : list).slice(0, shown).map((r, i) => (
             <RecipeCard
               key={r.id}
               recipe={r}
@@ -180,6 +227,11 @@ function Recipes({ userId }: { userId: string }) {
               onSave={() => toggleSave(r)}
             />
           ))}
+          {list.length > shown && (
+            <button className="btn block" onClick={() => setShown((n) => n + PAGE)}>
+              Show {Math.min(PAGE, list.length - shown)} more ({list.length - shown} left)
+            </button>
+          )}
         </div>
       )}
 
@@ -295,7 +347,11 @@ function RecipeCard({
           )}
         </p>
         <p className="uses muted" style={{ marginTop: 2 }}>
-          {r.missing.length === 0 ? "Nothing to buy." : `To buy: ${r.missing.map((m) => m.name).join(", ")}`}
+          {r.missing.length === 0 ? (
+            <strong style={{ color: "var(--herb-dark)" }}>Nothing to buy. You have everything.</strong>
+          ) : (
+            `To buy (${r.missing.length}): ${r.missing.map((m) => m.name).join(", ")}`
+          )}
         </p>
       </div>
       <div className="recipe-foot">
