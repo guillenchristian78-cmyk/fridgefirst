@@ -156,6 +156,7 @@ function Plan({ userId }: { userId: string }) {
                             <span>
                               , {money(m.recipe.pricePerServing * m.servings)}
                               {n ? `, ${n.calories} cal each` : ""}
+                              {n && m.servings > 1 ? ` (${(n.calories * m.servings).toLocaleString()} total)` : ""}
                             </span>
                           </div>
                           <button className="icon-btn" onClick={() => remove(m)} aria-label={`Remove ${m.recipe.title}`} title="Remove">
@@ -207,11 +208,17 @@ function Plan({ userId }: { userId: string }) {
   );
 }
 
-/** Nutrition counts one serving of each meal: what one person eats. */
-const perPerson = (meals: PlannedMeal[]) => sumNutrition(meals.map((m) => nutritionOf(m.recipe)));
+/** Nutrition for every serving planned: more meals or more servings raise the totals. */
+const scaled = (m: PlannedMeal): Nutrition | null => {
+  const n = nutritionOf(m.recipe);
+  if (!n) return null;
+  const k = Math.max(1, m.servings);
+  return { calories: n.calories * k, protein: n.protein * k, carbs: n.carbs * k, fat: n.fat * k };
+};
+const totalOf = (meals: PlannedMeal[]) => sumNutrition(meals.map(scaled));
 
 function DayTotal({ meals, prefs }: { meals: PlannedMeal[]; prefs: Prefs }) {
-  const t = perPerson(meals);
+  const t = totalOf(meals);
   if (!t.calories) return null;
   return (
     <p className="day-macros">
@@ -230,8 +237,8 @@ const MACROS: { key: keyof Nutrition; label: string; unit: string; goal: keyof P
 
 /** Today's calories and macros: what you've marked as eaten, what's still planned, and your goal. */
 function TodayTracker({ meals, prefs }: { meals: PlannedMeal[]; prefs: Prefs }) {
-  const eaten = perPerson(meals.filter((m) => m.eaten));
-  const planned = perPerson(meals);
+  const eaten = totalOf(meals.filter((m) => m.eaten));
+  const planned = totalOf(meals);
   const hasGoals = MACROS.some((m) => prefs[m.goal]);
   if (!meals.length && !hasGoals) return null;
 
