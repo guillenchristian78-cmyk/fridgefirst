@@ -3,9 +3,10 @@
  * Vercel Cron calls this once a day (see vercel.json). It runs one tiny read on
  * the database; row-level security means it sees no user data.
  */
-export const dynamic = "force-dynamic";
+import { connection } from "next/server";
 
 export async function GET() {
+  await connection(); // run on every request, never cached at build time
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anonKey) return Response.json({ ok: false, error: "Supabase is not configured." }, { status: 500 });
