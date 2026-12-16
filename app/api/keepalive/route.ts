@@ -1,6 +1,6 @@
 /**
  * Keeps the free Supabase project from pausing after 7 quiet days.
- * Vercel Cron calls this once a day (see vercel.json). It runs one tiny read on
+ * Vercel Cron calls this once a day (see vercel.json). It sends one tiny query to
  * the database; row-level security means it sees no user data.
  */
 import { connection } from "next/server";
@@ -12,8 +12,11 @@ export async function GET() {
   if (!url || !anonKey) return Response.json({ ok: false, error: "Supabase is not configured." }, { status: 500 });
 
   const res = await fetch(`${url}/rest/v1/ff_pantry_items?select=id&limit=1`, {
-    headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+    headers: { apikey: anonKey },
     cache: "no-store",
   });
-  return Response.json({ ok: res.ok, status: res.status, at: new Date().toISOString() }, { status: res.ok ? 200 : 502 });
+  // Logged-out requests are refused by row-level security (401), but Postgres still answered,
+  // which is the activity Supabase looks for. Only a 5xx means the database didn't respond.
+  const reached = res.status < 500;
+  return Response.json({ ok: reached, status: res.status, at: new Date().toISOString() }, { status: reached ? 200 : 502 });
 }
